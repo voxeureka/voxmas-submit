@@ -125,10 +125,10 @@ let mine=store.get();
 
 function tick(){
  const t=Date.now();
- $('live').innerHTML=t<OPEN?'Submissions open Tue 8 Dec, 9am':t<CLOSE?`Submissions are open. Final deadline 3pm, in <b>${left(CLOSE-t)}</b>`:'Submissions closed at 3pm. Prize-giving at 7pm.';
- const closed=t>=CLOSE||t<OPEN;$('btn').disabled=closed;
+ $('live').innerHTML=t<OPEN?'Submissions open Tue 8 Dec, 9am':t<CLOSE?`Submissions are open. Final deadline 3pm, in <b>${left(CLOSE-t)}</b>`:'Late entries are open. A points deduction applies.';
+ const closed=t<OPEN;$('btn').disabled=closed;
  const n=$('modeNote');n.hidden=false;
- n.innerHTML=closed?'<b>Submissions are closed</b>The 3pm deadline has passed.':ENDPOINT?'<b>Submit here and get your ticket</b>Your entry goes straight to the judges. Your ticket and slot appear at the top of this page within about 10 minutes.':`<b>Entries go by email for now</b>Fill in the form and press the button. It prepares your entry email to ${esc(INTAKE)}. Send it from your work email with your screenshot attached. Your ticket appears in the Judging queue below within about 10 minutes.`;
+ n.innerHTML=t>=CLOSE?'<b>Late entries accepted</b>Entries after 3pm are marked [LATE] and carry a points deduction. Your ticket and slot appear at the top of this page within about 10 minutes.':closed?'<b>Submissions are closed</b>The 3pm deadline has passed.':ENDPOINT?'<b>Submit here and get your ticket</b>Your entry goes straight to the judges. Your ticket and slot appear at the top of this page within about 10 minutes.':`<b>Entries go by email for now</b>Fill in the form and press the button. It prepares your entry email to ${esc(INTAKE)}. Send it from your work email with your screenshot attached. Your ticket appears in the Judging queue below within about 10 minutes.`;
  $('btn').textContent=ENDPOINT?'Submit my entry':'Prepare my entry email';
 }
 tick();setInterval(tick,1000);
