@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoxMas Most Wanted: submit your build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#14231d;--muted:#4b5b54;--line:#dbe4df;--panel:#f3f7f4;--pine:#123d2f;--pine2:#1b5642;--red:#c8202f;--gold:#f2b544;--paper:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif}
+.hero{background:var(--pine);color:#fff;padding:32px max(5vw,16px) 26px}
+.hero h1{font-family:Rye,Georgia,serif;font-weight:400;font-size:clamp(32px,5vw,52px);margin:0 0 6px;line-height:1.1}
+.hero h1 span{color:var(--gold)}
+.hero p{margin:0;color:#cfe0d6;max-width:64ch}
+.live{display:inline-block;margin-top:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:6px 14px;font-weight:600}
+.live b{color:var(--gold);font-variant-numeric:tabular-nums}
+main{padding:28px max(5vw,16px) 48px;max-width:900px;margin:0 auto}
+h2{font-family:Rye,Georgia,serif;font-weight:400;font-size:28px;margin:30px 0 12px;color:var(--pine2)}
+.note{background:#fdf3dc;border:1px solid var(--gold);border-radius:12px;padding:14px 18px;margin:0 0 20px}
+.note b{display:block;font-size:18px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 18px 18px;margin:0 0 18px}
+legend{font-weight:800;font-size:17px;padding:0 6px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+.opt{font-weight:400;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted);margin:4px 0 0}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #b8c4be;border-radius:8px;min-height:44px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--pine2)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:flex;gap:8px;align-items:center;margin:0;border:2px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:600}
+.seg label:has(input:checked){border-color:var(--pine2);background:#e6efea}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0 0}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:99px;border:2px solid var(--pine2);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.primary,.btn.primary{background:var(--pine2);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--red);font-weight:700;min-height:1.4em}
+.ticket{background:var(--paper);border:2px dashed #b01d2a;border-radius:8px;padding:18px 20px;margin:0 0 20px}
+.ticket .code{font-family:Rye,Georgia,serif;font-size:34px;color:#b01d2a;line-height:1.1}
+.mine{display:grid;gap:8px;margin-bottom:10px}
+.mine div,.q div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.q{display:grid;gap:8px}
+.q .c{font-family:Rye,Georgia,serif;color:var(--red)}
+.q .tm{font-weight:800;font-variant-numeric:tabular-nums}
+.empty{padding:20px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
+footer{background:var(--pine);color:#cfe0d6;font-size:14px;padding:20px max(5vw,16px)}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<header class="hero">
+<h1>VoxMas <span>Most Wanted</span></h1>
+<p>Submit your build here if you built it on a personal Claude account. Bounty briefs, rules and the full schedule are on the <a href="https://claude.ai/artifact/5RPaqngfTFR8imaPvReyTq" style="color:#fff">main dashboard</a>.</p>
+<div class="live" id="live">Loading…</div>
+</header>
+<main>
+<div id="done"></div>
+<div id="mineBox" hidden><h2>Your entries</h2><div class="mine" id="mine"></div><p class="hint">Tickets appear here within about 10 minutes of submitting. Keep this page open or come back to it in the same browser.</p></div>
+
+<h2>Submit your build</h2>
+<div class="note" id="modeNote" hidden></div>
+<form id="f" novalidate>
+<fieldset><legend>Who built it</legend>
+<div class="row2"><div><label for="n1">Your name</label><input id="n1" autocomplete="name" maxlength="100"></div><div><label for="n2">Partner's name <span class="opt">(if you hunted as a pair)</span></label><input id="n2" maxlength="100"></div></div>
+<label for="email">Your work email</label><input id="email" type="email" autocomplete="email" maxlength="200" placeholder="name@voxeureka.com">
+<p class="hint">One partner submits for the pair. Each hunter can be on up to three entries.</p>
+</fieldset>
+<fieldset><legend>What you're claiming</legend>
+<div class="seg" role="radiogroup" aria-label="Category"><label><input type="radio" name="cat" value="mw" checked> A Most Wanted bounty</label><label><input type="radio" name="cat" value="os"> Open Season</label></div>
+<div id="mwBox"><label for="bounty">Bounty</label><select id="bounty"></select></div>
+<div id="osBox" hidden><label>Open Season purse</label><div class="seg"><label><input type="radio" name="purse" value="coin" checked> Coin Snatcher: saves money</label><label><input type="radio" name="purse" value="clock"> Clock Thief: saves time</label></div></div>
+<label for="build">Build name</label><input id="build" maxlength="80">
+</fieldset>
+<fieldset><legend>Context for the judges</legend>
+<label for="prob">The problem</label><textarea id="prob" maxlength="4000" placeholder="Who has the problem, how often it happens, and what it costs today in hours or ringgit."></textarea>
+<label for="sol">How your build solves it</label><textarea id="sol" maxlength="4000" placeholder="The logic, step by step: what goes in, what the build does, what comes out, and which tools it uses."></textarea>
+<label for="task">The task for your random live tester</label><input id="task" maxlength="1000" placeholder="What a colleague from outside your team should complete in ten minutes, unaided.">
+</fieldset>
+<fieldset><legend>Entry checks: all required</legend>
+<label class="ck"><input type="checkbox" class="req"> No confidential client data or personal data went into any tool.</label>
+<label class="ck"><input type="checkbox" class="req"> No connectors to the company's Box or O365.</label>
+<label class="ck"><input type="checkbox" class="req"> No open legal questions: licences, platform terms, copyright, and MY, SG and ID personal data laws.</label>
+<label class="ck"><input type="checkbox" class="req"> Hosted where colleagues can open it without me, with a one-page guide.</label>
+</fieldset>
+<fieldset><legend>Show us</legend>
+<label for="link">Link to the build</label><input id="link" type="url" placeholder="https://">
+<label for="guide">Link to the one-page guide <span class="opt">(optional)</span></label><input id="guide" type="url" placeholder="https://">
+<label for="shot">Screenshot</label><input id="shot" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<p class="hint">PNG or JPG, up to 8 MB.</p>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+<button type="submit" class="primary" id="btn">Submit my entry</button>
+</form>
+
+<h2>Judging queue</h2>
+<p class="hint" id="qNote">Ten-minute slots in the order entries come in. No slots over lunch, 12:30pm to 1:30pm.</p>
+<div class="q" id="q"><div class="empty">Loading the queue…</div></div>
+</main>
+<footer>VoxMas Most Wanted is run by the VoxEureka AI Steering Committee. Questions: the VoxMas Bounty chat on Teams.</footer>
+
+<script>
+(()=>{
+// Set ENDPOINT to the Apps Script web app URL. While it is empty, entries go by email to INTAKE.
+const ENDPOINT='https://script.google.com/macros/s/AKfycbw0XOxVcuKvLV6OhadQIfHH0RwrtcLThzWJuFto5P-iZQRHNeXG_CAZAuQ3DNAjZxJB/exec';
+const INTAKE='voxeureka.my@gmail.com';
+const OPEN=Date.UTC(2026,11,8,1,0),CLOSE=Date.UTC(2026,11,8,7,0);
+const B=[['melt','Meltwater replacement',3000],['telum','Telum replacement',1500],['hoot','Hootsuite replacement',1500],['cal','Content calendar automation',1000],['geo','GEO discoverability dashboard',1000],['time','Timesheet auto-tracker',500],['resize','Asset resizing automation',500],['award','Awards submission builder',500],['cloud','Vox cloud builds repository',500],['creator','Creator database',500]];
+const OS={coin:'The Coin Snatcher',clock:'The Clock Thief'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const https=u=>/^https:\/\/\S+$/i.test(String(u||'').trim());
+const fTime=t=>new Intl.DateTimeFormat('en-MY',{timeZone:'Asia/Kuala_Lumpur',hour:'numeric',minute:'2-digit',hour12:true}).format(t).replace(/\s/g,'').toLowerCase();
+const left=ms=>{const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return h?`${h}h ${m}m`:`${m}m ${String(s).padStart(2,'0')}s`};
+$('bounty').innerHTML='<option value="">Choose a bounty</option>'+B.map(b=>`<option value="${b[0]}">${esc(b[1])} · RM${b[2].toLocaleString('en-MY')}</option>`).join('');
+const cat=()=>document.querySelector('input[name=cat]:checked').value;
+const purse=()=>document.querySelector('input[name=purse]:checked').value;
+document.querySelectorAll('input[name=cat]').forEach(r=>r.addEventListener('change',()=>{$('mwBox').hidden=cat()!=='mw';$('osBox').hidden=cat()!=='os'}));
+const store={get(){try{return JSON.parse(localStorage.getItem('vxm-web')||'[]')}catch(_){return[]}},set(v){try{localStorage.setItem('vxm-web',JSON.stringify(v))}catch(_){}}};
+let mine=store.get();
+
+function tick(){
+ const t=Date.now();
+ $('live').innerHTML=t<OPEN?'Submissions open Tue 8 Dec, 9am':t<CLOSE?`Submissions are open. Final deadline 3pm, in <b>${left(CLOSE-t)}</b>`:'Submissions closed at 3pm. Prize-giving at 7pm.';
+ const closed=t>=CLOSE||t<OPEN;$('btn').disabled=closed;
+ const n=$('modeNote');n.hidden=false;
+ n.innerHTML=closed?'<b>Submissions are closed</b>The 3pm deadline has passed.':ENDPOINT?'<b>Submit here and get your ticket</b>Your entry goes straight to the judges. Your ticket and slot appear at the top of this page within about 10 minutes.':`<b>Entries go by email for now</b>Fill in the form and press the button. It prepares your entry email to ${esc(INTAKE)}. Send it from your work email with your screenshot attached. Your ticket appears in the Judging queue below within about 10 minutes.`;
+ $('btn').textContent=ENDPOINT?'Submit my entry':'Prepare my entry email';
+}
+tick();setInterval(tick,1000);
+
+function read(){const v=id=>$(id).value.trim();return{n1:v('n1'),n2:v('n2'),email:v('email'),cat:cat(),code:cat()==='mw'?$('bounty').value:purse(),build:v('build'),prob:v('prob'),sol:v('sol'),task:v('task'),link:v('link'),guide:v('guide')}}
+function nameOf(d){return d.cat==='mw'?(B.find(b=>b[0]===d.code)||[])[1]||'':OS[d.code]}
+
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();const err=$('err');err.textContent='';
+ const d=read(),miss=[];
+ if(!d.n1)miss.push('your name');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))miss.push('your work email');if(!d.code)miss.push('the bounty');if(!d.build)miss.push('the build name');if(!d.prob)miss.push('the problem');if(!d.sol)miss.push('how it works');if(!d.task)miss.push("the live tester's task");if(!https(d.link))miss.push('a build link starting with https://');if(d.guide&&!https(d.guide))miss.push('a guide link starting with https://');
+ const file=$('shot').files[0];if(ENDPOINT&&!file)miss.push('a screenshot');
+ if(miss.length){err.textContent='Please add '+miss.join(', ')+'.';return}
+ if([...document.querySelectorAll('.req')].some(c=>!c.checked)){err.textContent='Tick all four entry checks. An entry that fails one is not scored.';return}
+ if(!ENDPOINT){mail(d);return}
+ if(file.size>8*1024*1024){err.textContent='That screenshot is over 8 MB. Please compress it.';return}
+ const btn=$('btn');btn.disabled=true;btn.textContent='Sending…';
+ try{
+  const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
+  const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...d,shot:{type:file.type,data}})});
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.error||'Something went wrong.');
+  mine.push({id:j.id,build:d.build,at:j.at});store.set(mine);
+  $('done').innerHTML=`<div class="ticket" role="status"><span>Received at ${fTime(j.at)}</span><div class="code">Entry received</div><p style="margin:6px 0 0">${esc(d.build)} · ${esc(nameOf(d))}. Your ticket and slot appear under Your entries within about 10 minutes.${j.late?' Submitted after 3pm: the judges will deduct points.':''}</p></div>`;
+  $('f').reset();$('mwBox').hidden=false;$('osBox').hidden=true;scrollTo({top:0,behavior:'smooth'});refresh();
+ }catch(x){err.textContent=x.message||'Something went wrong. Please try again, or use email: '+INTAKE}
+ finally{btn.disabled=false;tick()}
+});
+
+function mail(d){
+ const names=[d.n1,d.n2].filter(Boolean).join(' & '),cl=d.cat==='mw'?'Most Wanted':'Open Season';
+ const subj=`[VXM-EMAIL] ${cl} · ${nameOf(d).replace(/^The /,'')} · ${d.build} · ${names}`;
+ const body=['VOXMAS ENTRY (please do not edit the labels)',`Your name: ${d.n1}`,`Partner: ${d.n2||'-'}`,`Category: ${cl}`,`Bounty code: ${d.code}`,`Bounty name: ${nameOf(d)}`,`Build name: ${d.build}`,`Build link: ${d.link}`,`Guide link: ${d.guide||'-'}`,'','=== THE PROBLEM ===',d.prob,'','=== HOW IT WORKS ===',d.sol,'','=== TESTER TASK ===',d.task,'','=== END ===','All four entry checks ticked. Screenshot attached.'].join('\n');
+ $('done').innerHTML=`<div class="ticket"><div class="code" style="font-size:26px">Send this email</div><p>Send it from your work email, with your screenshot attached, before 3pm. Its submission time is the time you send it. Your ticket appears in the Judging queue below within about 10 minutes.</p><p><b>To:</b> ${esc(INTAKE)}<br><b>Subject:</b> ${esc(subj)}</p><p style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn primary" href="mailto:${INTAKE}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">Open in my email app</a><button type="button" data-cp="s">Copy subject</button><button type="button" data-cp="b">Copy email text</button><button type="button" data-cp="t">Copy address</button></p><p class="hint" id="cpMsg">If the button does nothing, copy the three parts into a new email.</p></div>`;
+ $('done').onclick=async e=>{const c=e.target.closest('[data-cp]');if(!c)return;try{await navigator.clipboard.writeText(c.dataset.cp==='s'?subj:c.dataset.cp==='b'?body:INTAKE);$('cpMsg').textContent='Copied.'}catch(_){$('cpMsg').textContent='Copy was blocked. Select the text and copy it by hand.'}};
+ scrollTo({top:0,behavior:'smooth'});
+}
+
+async function refresh(){
+ if(!ENDPOINT){$('q').innerHTML='<div class="empty">The live queue is on the <a href="https://claude.ai/artifact/5RPaqngfTFR8imaPvReyTq#queue">main dashboard</a> for now.</div>';return}
+ try{
+  const j=await (await fetch(ENDPOINT)).json();
+  const Q=j.queue||[];
+  $('q').innerHTML=Q.length?Q.map(x=>`<div><span><span class="c">${esc(x.code)}</span> · <span class="tm">${esc(x.slot)}</span></span><span>${esc(x.names)} · ${esc(x.build)}</span><span>${esc(x.status)}</span></div>`).join(''):'<div class="empty">No entries yet.</div>';
+ }catch(_){$('q').innerHTML='<div class="empty">The queue could not be loaded. Try again in a minute.</div>'}
+ if(mine.length){
+  $('mineBox').hidden=false;
+  try{
+   const j=await (await fetch(ENDPOINT+'?ids='+encodeURIComponent(mine.map(m=>m.id).join(',')))).json();
+   const by=Object.fromEntries((j.entries||[]).map(e=>[e.id,e]));
+   $('mine').innerHTML=mine.map(m=>{const e=by[m.id]||{};return`<div><b>${esc(m.build)}</b><span>${e.ticket?`<b>${esc(e.ticket)}</b> · ${esc(e.slot)}`:'Ticket coming within about 10 minutes'}</span><span>${esc(e.status||'Received')}</span></div>`}).join('');
+  }catch(_){}
+ }
+}
+refresh();setInterval(refresh,60000);
+})();
+</script>
+</body>
+</html>
